@@ -1,0 +1,20 @@
+# Maven
+target/
+*.iml
+
+# IDEs
+.idea/
+.vscode/
+
+# Build scripts
+mvnw
+mvnw.cmd
+.mvn/
+
+# OS
+.DS_Store
+
+# Module specific
+/src/main/resources/admin/admin/dist/
+/src/main/resources/admin/admin/node_modules/
+/src/main/resources/static/upload/

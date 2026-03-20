@@ -1,0 +1,35 @@
+# .gitignore for the root directory
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Build artifacts
+target/
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Module specific (if handled at root)
+backend/target/
+frontend/user/node_modules/
+frontend/user/dist/
+frontend/admin/node_modules/
+frontend/admin/dist/
+
+# Uploads
+backend/src/main/resources/static/upload/
+backend/static/upload/
+upload/
