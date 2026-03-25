@@ -221,10 +221,13 @@ const auditForm = reactive({
 
 const distributeForm = reactive({
   mingcheng: '',
+  zhangjie: '',
   zhanghao: '',
   xingming: '',
   leibie: '',
   fengmian: '',
+  jianjie: '',
+  neirong: '',
   fujian: '',
   zhuanjiazhanghao: '',
   zhuanjiaxingming: '',
@@ -336,10 +339,13 @@ const handleSubmit = async () => {
 const handleDistribute = async (row) => {
   Object.assign(distributeForm, {
     mingcheng: row.mingcheng,
+    zhangjie: row.zhangjie,
     zhanghao: row.zhanghao,
     xingming: row.xingming,
     leibie: row.leibie,
     fengmian: row.fengmian,
+    jianjie: row.jianjie,
+    neirong: row.neirong,
     fujian: row.fujian,
     zhuanjiazhanghao: '',
     zhuanjiaxingming: '',

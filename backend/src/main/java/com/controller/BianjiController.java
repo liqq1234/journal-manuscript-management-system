@@ -80,6 +80,9 @@ public class BianjiController {
 		}
 		Long uId = new Date().getTime();
 		bianji.setId(uId);
+		if(bianji.getBianjixingming()==null || bianji.getBianjixingming().equals("")) {
+			bianji.setBianjixingming(bianji.getBianjizhanghao());
+		}
         bianjiService.insert(bianji);
         return R.ok();
     }

@@ -124,9 +124,18 @@ const router = createRouter({
 // 简单的路由守卫
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('token')
-  // 如果要访问非登录页且没有 token，重定向到登录页
-  if (to.path !== '/login' && to.path !== '/register' && !token) {
-    next('/login')
+  const role = localStorage.getItem('role')
+  
+  if (to.path !== '/login' && to.path !== '/register') {
+    if (!token) {
+      next('/login')
+    } else if (role !== '管理员' && role !== '编辑') {
+      // 如果是非工作人员（作者/专家）通过非法手段进入，清除 token 并退回前台或登录
+      localStorage.clear()
+      next('/login')
+    } else {
+      next()
+    }
   } else {
     next()
   }

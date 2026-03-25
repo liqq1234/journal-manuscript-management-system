@@ -45,9 +45,7 @@
         
         <el-form-item prop="role" label="角色">
           <el-select v-model="registerForm.role" placeholder="请选择角色" style="width: 100%" class="premium-select">
-            <el-option label="作者" value="作者" />
             <el-option label="编辑" value="编辑" />
-            <el-option label="专家" value="专家" />
           </el-select>
         </el-form-item>
         
@@ -83,7 +81,7 @@ const registerForm = reactive({
   username: '',
   password: '',
   confirmPassword: '',
-  role: '作者'
+  role: '编辑'
 })
 
 const validateConfirm = (rule, value, callback) => {
@@ -162,7 +160,7 @@ const handleRegister = async () => {
   .circle-1 {
     width: 400px;
     height: 400px;
-    background: #667eea;
+    background: #89cff0;
     top: -100px;
     right: -100px;
   }
@@ -170,7 +168,7 @@ const handleRegister = async () => {
   .circle-2 {
     width: 500px;
     height: 500px;
-    background: #764ba2;
+    background: #b0e0e6;
     bottom: -150px;
     left: -150px;
   }
@@ -200,7 +198,7 @@ const handleRegister = async () => {
     font-weight: 700;
     color: #2c3e50;
     margin: 0;
-    background: linear-gradient(to right, #667eaf, #764ba2);
+    background: linear-gradient(to right, #4682b4, #87ceeb);
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -221,11 +219,11 @@ const handleRegister = async () => {
     transition: all 0.3s;
     
     &:hover {
-      box-shadow: 0 0 0 1px #667eea inset;
+      box-shadow: 0 0 0 1px #87ceeb inset;
     }
     
     &.is-focus {
-      box-shadow: 0 0 0 1px #667eea inset !important;
+      box-shadow: 0 0 0 1px #87ceeb inset !important;
     }
   }
 }
@@ -243,14 +241,14 @@ const handleRegister = async () => {
   font-size: 18px;
   font-weight: 600;
   border-radius: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #87ceeb 0%, #4682b4 100%);
   border: none;
   transition: transform 0.3s;
   margin-top: 8px;
   
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 7px 14px rgba(118, 75, 162, 0.3);
+    box-shadow: 0 7px 14px rgba(70, 130, 180, 0.3);
   }
   
   &:active {

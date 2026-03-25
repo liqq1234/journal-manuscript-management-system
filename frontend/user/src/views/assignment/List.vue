@@ -12,6 +12,11 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="操作" width="120">
+          <template slot-scope="scope">
+            <el-button type="text" size="small" @click="handleAudit(scope.row)">审核</el-button>
+          </template>
+        </el-table-column>
       </el-table>
       <el-pagination
         @size-change="handleSizeChange"
@@ -23,13 +28,42 @@
         :total="pagination.total"
         style="margin-top: 20px; text-align: right;">
       </el-pagination>
+
+      <!-- 审核弹窗 -->
+      <el-dialog title="稿件审核" :visible.sync="auditVisible" width="500px">
+        <el-form :model="auditForm" label-width="100px">
+          <el-form-item label="稿件名称">
+            <el-input v-model="auditForm.mingcheng" disabled></el-input>
+          </el-form-item>
+          <el-form-item label="稿件文件">
+            <el-link v-if="auditForm.fujian" type="primary" :href="'/springbootj9lvk/' + auditForm.fujian" target="_blank">点击下载并查看</el-link>
+            <span v-else>无附件</span>
+          </el-form-item>
+          <el-form-item label="审核结果">
+            <el-radio-group v-model="auditForm.sfsh">
+              <el-radio label="是">通过</el-radio>
+              <el-radio label="否">未通过</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="评分">
+            <el-input-number v-model="auditForm.pinfen" :min="0" :max="100"></el-input-number>
+          </el-form-item>
+          <el-form-item label="审核意见">
+            <el-input type="textarea" v-model="auditForm.shhf" rows="4" placeholder="请输入审核回复意见"></el-input>
+          </el-form-item>
+        </el-form>
+        <div slot="footer" class="dialog-footer">
+          <el-button @click="auditVisible = false">取 消</el-button>
+          <el-button type="primary" @click="handleAuditSubmit">确 定</el-button>
+        </div>
+      </el-dialog>
     </div>
   </Layout>
 </template>
 
 <script>
 import Layout from '@/components/Layout.vue'
-import { getAssignmentList } from '@/api/manuscript'
+import { getAssignmentList, updateAssignment } from '@/api/manuscript'
 
 export default {
   name: 'AssignmentList',
@@ -42,6 +76,15 @@ export default {
         page: 1,
         limit: 10,
         total: 0
+      },
+      auditVisible: false,
+      auditForm: {
+        id: '',
+        mingcheng: '',
+        fujian: '',
+        sfsh: '是',
+        pinfen: 0,
+        shhf: ''
       }
     }
   },
@@ -71,6 +114,28 @@ export default {
     handleCurrentChange(val) {
       this.pagination.page = val
       this.getList()
+    },
+    handleAudit(row) {
+      this.auditForm = {
+        id: row.id,
+        mingcheng: row.mingcheng,
+        fujian: row.fujian,
+        sfsh: row.sfsh || '是',
+        pinfen: row.pinfen || 0,
+        shhf: row.shhf || ''
+      }
+      this.auditVisible = true
+    },
+    async handleAuditSubmit() {
+      try {
+        await updateAssignment(this.auditForm)
+        this.$message.success('审核提交成功')
+        this.auditVisible = false
+        this.getList()
+      } catch (e) {
+        this.$message.error('审核提交失败')
+        console.error(e)
+      }
     }
   }
 }

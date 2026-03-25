@@ -2,10 +2,25 @@ import request from '@/utils/request'
 
 // 登录
 export function login(data) {
+  let url = '/users/login'
+  if (data.role === '作者') url = '/zuozhe/login'
+  if (data.role === '专家') url = '/zhuanjia/login'
+  if (data.role === '编辑') url = '/bianji/login'
+  
   return request({
-    url: '/users/login',
+    url,
     method: 'post',
-    data
+    // 专家与编辑等角色可能需要 URL 参数
+    params: {
+      username: data.username,
+      password: data.password
+    },
+    // 管理员可能需要 JSON 形式
+    data: {
+      username: data.username,
+      password: data.password,
+      role: data.role
+    }
   })
 }
 
@@ -65,10 +80,31 @@ export function deleteUser(id) {
 
 // 用户注册（登录前可用）
 export function registerUser(data) {
+  let url = '/users/register'
+  const postData = {
+    mima: data.password
+  }
+  
+  if (data.role === '作者') {
+    url = '/zuozhe/register'
+    postData.zhanghao = data.username
+    postData.xingming = data.username
+  } else if (data.role === '专家') {
+    url = '/zhuanjia/register'
+    postData.zhuanjiazhanghao = data.username
+    postData.zhuanjiaxingming = data.username
+  } else if (data.role === '编辑') {
+    url = '/bianji/register'
+    postData.bianjizhanghao = data.username
+    postData.bianjixingming = data.username
+  } else {
+    postData.username = data.username
+  }
+
   return request({
-    url: '/users/register',
+    url,
     method: 'post',
-    data
+    data: postData
   })
 }
 

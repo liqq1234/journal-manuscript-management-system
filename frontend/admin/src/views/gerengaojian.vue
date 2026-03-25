@@ -40,10 +40,11 @@
         </template>
       </el-table-column>
       <el-table-column prop="addtime" label="投稿时间" width="160" />
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column label="操作" width="250" fixed="right">
         <template #default="{ row }">
           <el-button type="link" @click="handleView(row)">查看</el-button>
           <el-button type="link" @click="handleAudit(row)" v-if="isAdmin">审核</el-button>
+          <el-button type="link" @click="handleDistribute(row)" v-if="isAdmin">分配</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -92,7 +93,7 @@
           <el-image :src="baseUrl + '/' + form.fengmian" style="width: 100px; height: 100px;" />
         </el-form-item>
         <el-form-item label="论文附件">
-          <el-link v-if="form.fujian" type="primary" :href="baseUrl + '/' + form.fujian" target="_blank">下载并查看论文文件</el-link>
+          <el-link v-if="form.fujian" type="primary" :href="baseUrl + '/' + row.fujian" target="_blank">下载并查看论文文件</el-link>
           <span v-else>暂无附件</span>
         </el-form-item>
         <el-form-item label="审核回复" v-if="form.shhf">
@@ -125,13 +126,34 @@
         <el-button type="primary" @click="handleAuditSubmit">确定</el-button>
       </template>
     </el-dialog>
+
+    <!-- 分配弹窗 -->
+    <el-dialog v-model="distributeDialogVisible" title="分配稿件给专家" width="500px">
+      <el-form :model="distributeForm" label-width="100px">
+        <el-form-item label="稿件名称">
+          <el-input v-model="distributeForm.mingcheng" disabled />
+        </el-form-item>
+        <el-form-item label="选择专家">
+          <el-select v-model="distributeForm.zhuanjiazhanghao" placeholder="请选择专家" style="width: 100%;" @change="onExpertChange">
+            <el-option v-for="item in zhuanjiaList" :key="item.id" :label="item.zhuanjiaxingming + '(' + item.zhuanjiazhanghao + ')'" :value="item.zhuanjiazhanghao" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="分配时间">
+          <el-date-picker v-model="distributeForm.fenpeishijian" type="datetime" placeholder="请选择分配时间" style="width: 100%;" value-format="YYYY-MM-DD HH:mm:ss" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="distributeDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleDistributeSubmit">确定分配</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getGerengaojianList, updateGerengaojian } from '@/utils/api'
+import { getGerengaojianList, updateGerengaojian, getZhuanjiaList, addFenpeixinxi } from '@/utils/api'
 
 const baseUrl = '/springbootj9lvk'
 
@@ -139,6 +161,8 @@ const loading = ref(false)
 const tableData = ref([])
 const dialogVisible = ref(false)
 const auditDialogVisible = ref(false)
+const distributeDialogVisible = ref(false)
+const zhuanjiaList = ref([])
 
 const isAdmin = computed(() => {
   const role = localStorage.getItem('role')
@@ -171,6 +195,21 @@ const auditForm = reactive({
   id: null,
   sfsh: '是',
   shhf: ''
+})
+
+const distributeForm = reactive({
+  mingcheng: '',
+  zhangjie: '',
+  zhanghao: '',
+  xingming: '',
+  leibie: '',
+  fengmian: '',
+  jianjie: '',
+  neirong: '',
+  fujian: '',
+  zhuanjiazhanghao: '',
+  zhuanjiaxingming: '',
+  fenpeishijian: ''
 })
 
 const getList = async () => {
@@ -231,6 +270,51 @@ const handleAuditSubmit = async () => {
     ElMessage.success('审核成功')
     auditDialogVisible.value = false
     getList()
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+const handleDistribute = async (row) => {
+  Object.assign(distributeForm, {
+    mingcheng: row.mingcheng,
+    zhangjie: row.zhangjie,
+    zhanghao: row.zhanghao,
+    xingming: row.xingming,
+    leibie: row.leibie,
+    fengmian: row.fengmian,
+    jianjie: row.jianjie,
+    neirong: row.neirong,
+    fujian: row.fujian,
+    zhuanjiazhanghao: '',
+    zhuanjiaxingming: '',
+    fenpeishijian: new Date().toISOString().replace('T', ' ').substring(0, 19)
+  })
+  
+  if (zhuanjiaList.value.length === 0) {
+    const res = await getZhuanjiaList({ page: 1, limit: 100 })
+    zhuanjiaList.value = res.data?.list || []
+  }
+  
+  distributeDialogVisible.value = true
+}
+
+const onExpertChange = (val) => {
+  const expert = zhuanjiaList.value.find(item => item.zhuanjiazhanghao === val)
+  if (expert) {
+    distributeForm.zhuanjiaxingming = expert.zhuanjiaxingming
+  }
+}
+
+const handleDistributeSubmit = async () => {
+  if (!distributeForm.zhuanjiazhanghao) {
+    ElMessage.warning('请选择专家')
+    return
+  }
+  try {
+    await addFenpeixinxi(distributeForm)
+    ElMessage.success('分配成功')
+    distributeDialogVisible.value = false
   } catch (e) {
     console.error(e)
   }

@@ -32,7 +32,7 @@
           <el-menu-item index="/bianji">编辑列表</el-menu-item>
         </el-sub-menu>
 
-        <el-sub-menu index="manuscript">
+        <el-sub-menu index="manuscript" v-if="hasPermission(['编辑', '专家', '作者'])">
           <template #title>
             <el-icon><Document /></el-icon>
             <span>稿件管理</span>
@@ -51,14 +51,14 @@
           <el-menu-item index="/messages">留言反馈</el-menu-item>
         </el-sub-menu>
 
-        <el-sub-menu index="system" v-if="hasPermission(['编辑'])">
+        <el-sub-menu index="system" v-if="role === '管理员' || role === '编辑'">
           <template #title>
             <el-icon><Setting /></el-icon>
             <span>系统管理</span>
           </template>
           <el-menu-item index="/leibie">类别管理</el-menu-item>
           <el-menu-item index="/config">轮播图配置</el-menu-item>
-          <el-menu-item index="/storeup">收藏管理</el-menu-item>
+          <el-menu-item index="/storeup" v-if="role === '管理员'">收藏管理</el-menu-item>
           <el-menu-item index="/discussgaojianxinxi" style="display: none;">稿件评论</el-menu-item>
         </el-sub-menu>
 
@@ -132,7 +132,8 @@ const activeMenu = computed(() => route.path)
 
 // 权限判断函数
 const hasPermission = (allowedRoles) => {
-  if (role.value === '管理员') return true
+  // 原本：if (role.value === '管理员') return true
+  // 现在：不再让管理员无条件通过所有模块，实现权责分离
   return allowedRoles.includes(role.value)
 }
 

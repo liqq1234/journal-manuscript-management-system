@@ -80,6 +80,9 @@ public class ZhuanjiaController {
 		}
 		Long uId = new Date().getTime();
 		zhuanjia.setId(uId);
+		if(zhuanjia.getZhuanjiaxingming()==null || zhuanjia.getZhuanjiaxingming().equals("")) {
+			zhuanjia.setZhuanjiaxingming(zhuanjia.getZhuanjiazhanghao());
+		}
         zhuanjiaService.insert(zhuanjia);
         return R.ok();
     }

@@ -40,6 +40,16 @@ const routes = [
     component: () => import('@/views/personal/List.vue')
   },
   {
+    path: '/personal/detail/:id',
+    name: 'PersonalManuscriptDetail',
+    component: () => import('@/views/personal/Detail.vue')
+  },
+  {
+    path: '/personal/edit/:id',
+    name: 'PersonalManuscriptEdit',
+    component: () => import('@/views/personal/Edit.vue')
+  },
+  {
     path: '/personal/add',
     name: 'PersonalManuscriptAdd',
     component: () => import('@/views/personal/Add.vue')

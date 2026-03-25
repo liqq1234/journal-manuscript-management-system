@@ -110,6 +110,13 @@ export function getPersonalManuscriptList(params) {
   })
 }
 
+export function getPersonalManuscriptDetail(id) {
+  return request({
+    url: `/gerengaojian/info/${id}`,
+    method: 'get'
+  })
+}
+
 export function addPersonalManuscript(data) {
   return request({
     url: '/gerengaojian/add',
@@ -163,6 +170,14 @@ export function getDiscussList(params) {
 export function addDiscuss(data) {
   return request({
     url: '/discussgaojianxinxi/add',
+    method: 'post',
+    data
+  })
+}
+
+export function updateAssignment(data) {
+  return request({
+    url: '/fenpeixinxi/update',
     method: 'post',
     data
   })

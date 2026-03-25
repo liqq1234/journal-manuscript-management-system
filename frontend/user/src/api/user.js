@@ -1,3 +1,5 @@
+import request from './index'
+
 export function login(data) {
   let url = '/users/login'
   if (data.role === '作者') url = '/zuozhe/login'
@@ -23,12 +25,15 @@ export function register(data) {
   if (data.role === '作者') {
     url = '/zuozhe/register'
     postData.zhanghao = data.username
+    postData.xingming = data.username
   } else if (data.role === '专家') {
     url = '/zhuanjia/register'
     postData.zhuanjiazhanghao = data.username
+    postData.zhuanjiaxingming = data.username
   } else if (data.role === '编辑') {
     url = '/bianji/register'
     postData.bianjizhanghao = data.username
+    postData.bianjixingming = data.username
   } else {
     postData.username = data.username
   }

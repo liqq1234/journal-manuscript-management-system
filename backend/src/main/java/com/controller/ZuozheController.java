@@ -77,6 +77,9 @@ public class ZuozheController {
 		}
 		Long uId = new Date().getTime();
 		zuozhe.setId(uId);
+		if(zuozhe.getXingming()==null || zuozhe.getXingming().equals("")) {
+			zuozhe.setXingming(zuozhe.getZhanghao());
+		}
         zuozheService.insert(zuozhe);
         return R.ok();
     }

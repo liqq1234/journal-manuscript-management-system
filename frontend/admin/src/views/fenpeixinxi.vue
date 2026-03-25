@@ -15,13 +15,13 @@
       </el-form>
     </div>
 
-    <div class="table-operate">
+    <div class="table-operate" v-if="isAdminOrEditor">
       <el-button type="primary" @click="handleAdd">新增</el-button>
       <el-button type="danger" :disabled="selectedIds.length === 0" @click="handleBatchDelete">批量删除</el-button>
     </div>
 
     <el-table :data="tableData" v-loading="loading" @selection-change="handleSelectionChange" stripe>
-      <el-table-column type="selection" width="55" />
+      <el-table-column type="selection" width="55" v-if="isAdminOrEditor" />
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="mingcheng" label="稿件名称" min-width="150" show-overflow-tooltip />
       <el-table-column prop="zhuanjiazhanghao" label="专家账号" width="120" />
@@ -43,9 +43,9 @@
       </el-table-column>
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
-          <el-button type="link" @click="handleEdit(row)">编辑</el-button>
-          <el-button type="link" @click="handleAudit(row)" v-if="isAdmin">审核</el-button>
-          <el-button type="link" @click="handleDelete(row)">删除</el-button>
+          <el-button type="link" @click="handleEdit(row)" v-if="isAdminOrEditor">编辑</el-button>
+          <el-button type="link" @click="handleAudit(row)" v-if="isExpert">审核</el-button>
+          <el-button type="link" @click="handleDelete(row)" v-if="isAdminOrEditor">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -135,9 +135,13 @@ const auditDialogVisible = ref(false)
 const isEdit = ref(false)
 const formRef = ref(null)
 
-const isAdmin = computed(() => {
+const isExpert = computed(() => {
+  return localStorage.getItem('role') === '专家'
+})
+
+const isAdminOrEditor = computed(() => {
   const role = localStorage.getItem('role')
-  return role === '管理员' || role === '专家' || role === '编辑'
+  return role === '管理员' || role === '编辑'
 })
 
 const queryForm = reactive({
